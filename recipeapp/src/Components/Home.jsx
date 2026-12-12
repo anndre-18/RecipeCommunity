@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import Mealitem from './Mealitem';
+import api from '../utils/api';
+import Recipeitem from './Recipeitem';
 import "./Home.css";
 
 const Home = () => {
@@ -10,22 +10,21 @@ const Home = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchRecipes = async () => {
-      try {
-        const res = await axios.get("http://localhost:3000/api/recipes");
-        // const res = await axios.get("https://recipeblog-bend.onrender.com/api/recipes");
+  const fetchRecipes = async () => {
+    try {
+      const res = await api.get("/api/recipes");
 
-        setItems(res.data || []); // Ensure it's always an array
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        setError("Failed to fetch recipes.");
-      } finally {
-        setLoading(false);
-      }
-    };
+      setItems(res.data || []);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      setError("Failed to fetch recipes.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchRecipes();
-  }, []);
+  fetchRecipes();
+}, []);
 
 
    const scrollTosearch = () => {
@@ -84,7 +83,7 @@ const Home = () => {
         ) : error ? (
           <p>{error}</p>
         ) : filteredItems.length > 0 ? (
-          <Mealitem data={filteredItems} />
+          <Recipeitem data={filteredItems} />
         ) : (
           <p>No recipes found</p>
         )}

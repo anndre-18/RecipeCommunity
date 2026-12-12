@@ -1,54 +1,87 @@
-import React, { useEffect } from "react";
-import { useState } from "react";
-import { CgProfile } from "react-icons/cg";
-import { Link } from "react-router"; 
-import Login from "./Login";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext";
+import { RiMenu3Line, RiCloseLine } from "react-icons/ri";
 import "./Header.css";
 
+const Header = () => {
+  const { isAuthenticated, logout } = useAuth();
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
+  const handleLogoutClick = () => {
+    setMenuOpen(false);
+    setShowLogoutDialog(true);
+  };
 
+  const confirmLogout = () => {
+    logout();
+    setShowLogoutDialog(false);
+    navigate("/login");
+  };
 
-const Header = ()=>{
-    const[isOpen,setIsOpen]=useState(false);
-    let token=localStorage.getItem("token")
-    const [isLogin,setIsLogin]=useState(token ? false : true)
+  const closeMenu = () => setMenuOpen(false);
 
-    useEffect(()=>{
-        setIsLogin(token ? false : true)
-    },[token])
+  return (
+    <>
+      <header>
+        <img className="logo" src="../public/assets/logo_img.png" alt="image-logo" />
 
-    const checkLogin=()=>{
-        if(token){
-            localStorage.removeItem("token")
-            localStorage.removeItem("user")
-            setIsLogin(true)
-        }
-        else setIsOpen(true)
-    }
+        {/* Desktop nav — unchanged */}
+        <nav>
+          <Link className="link" to="/">Home</Link>
+          <Link className="link" to="/addrecipe">Create</Link>
+          <Link className="link" to="/favorites">Favorites</Link>
+          <Link className="link" to="/profile">Profile</Link>
+          {isAuthenticated ? (
+            <p className="link" onClick={handleLogoutClick}>Logout</p>
+          ) : (
+            <Link className="link" to="/login">Login</Link>
+          )}
+        </nav>
 
-    return(
-        <>
-            <header>
-                
-                <img className="logo" src="../public/assets/logo_img.png" alt="image-logo" />
-                <nav>
-                    <Link className="link" to="/">Home</Link>
-                    <Link className="link" to={!isLogin ? "/addrecipe" : "/"}>Create</Link>
-                    <Link className="link" to="/favorites">Favorites</Link>
-                    <Link className="link" to="/profile">Profile</Link>
-                    
-                    {/* <Link to="/login" onClick={checkLogin}>Login</Link> */}
-                    
-                    <p className="link" onClick={checkLogin}>{(isLogin)? "Login" : "Logout"}</p>
-                    {/* <Link className="profile" to="/profile"><CgProfile /></Link> */}
+        {/* Hamburger — only visible on mobile via CSS */}
+        <button
+          className="hamburger"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? <RiCloseLine size={24} /> : <RiMenu3Line size={24} />}
+        </button>
+      </header>
 
-                    
+      {/* Mobile drawer — only shown on mobile via CSS */}
+      {menuOpen && (
+        <div className="mobile-menu-backdrop" onClick={closeMenu}>
+          <nav className="mobile-menu" onClick={(e) => e.stopPropagation()}>
+            <Link className="mobile-link" to="/" onClick={closeMenu}>Home</Link>
+            <Link className="mobile-link" to="/addrecipe" onClick={closeMenu}>Create</Link>
+            <Link className="mobile-link" to="/favorites" onClick={closeMenu}>Favorites</Link>
+            <Link className="mobile-link" to="/profile" onClick={closeMenu}>Profile</Link>
+            {isAuthenticated ? (
+              <p className="mobile-link logout-link" onClick={handleLogoutClick}>Logout</p>
+            ) : (
+              <Link className="mobile-link" to="/login" onClick={closeMenu}>Login</Link>
+            )}
+          </nav>
+        </div>
+      )}
 
-                </nav>
+      {showLogoutDialog && (
+        <div className="logout-dialog-backdrop" onClick={() => setShowLogoutDialog(false)}>
+          <div className="logout-dialog" onClick={(e) => e.stopPropagation()}>
+            <h3>Do you want to logout?</h3>
+            <div className="logout-dialog-actions">
+              <button type="button" className="logout-yes" onClick={confirmLogout}>Yes</button>
+              <button type="button" className="logout-no" onClick={() => setShowLogoutDialog(false)}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
 
-            </header>
-            { (isOpen) && <Login onClose={ ()=>setIsOpen(false) }/>}
-        </>
-    )
-}
 export default Header;
